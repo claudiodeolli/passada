@@ -89,7 +89,7 @@ export function Stepper({ label, value, onStep }: StepperProps) {
   return (
     <div class="stepper">
       <button type="button" class="round" aria-label={t.common.decrease(label)} onClick={() => onStep(-1)}><Icon name="minus" /></button>
-      <output aria-label={label}>{value}</output>
+      <output aria-label={label}><span key={value}>{value}</span></output>
       <button type="button" class="round" aria-label={t.common.increase(label)} onClick={() => onStep(1)}><Icon name="plus" /></button>
     </div>
   );

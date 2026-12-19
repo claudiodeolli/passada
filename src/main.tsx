@@ -16,6 +16,7 @@ import { formatDecimal, formatNumber, formatSpokenDuration } from './presentatio
 import { t } from './presentation/i18n/ptBR';
 import './presentation/styles/tokens.css';
 import './presentation/styles/app.css';
+import './presentation/styles/motion.css';
 
 const createId = () => crypto.randomUUID();
 const store = new AppStore(new LocalStorageDataRepository());

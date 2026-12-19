@@ -1,3 +1,4 @@
+import { COUNTDOWN_SECONDS } from '../../application/sessionController';
 import { fastestSegment, totalSeconds, type Segment } from '../../domain/timeline';
 import { nudgeSpeed, readPanel } from '../../domain/treadmill';
 import { useApp } from '../appContext';
@@ -7,6 +8,7 @@ import { Skyline } from '../components/Skyline';
 import { UpcomingSegments } from '../components/UpcomingSegments';
 import { formatClock, formatDecimal, formatDistance, formatPanel } from '../format';
 import { t } from '../i18n/ptBR';
+import { transitionScreen } from '../motion';
 
 const INCLINE_INCREMENT = 0.5;
 const SHORT_CLOCK_LENGTH = '0:00'.length;
@@ -25,22 +27,25 @@ function RunningSession() {
   const paceType = store.findPaceType(segment.paceTypeId);
   const isPaused = sessions.isPaused.value;
   const clock = formatClock(remainingSeconds);
+  const isEnding = !isPaused && remainingSeconds <= COUNTDOWN_SECONDS;
 
   return (
     <main class={`session${isPaused ? ' is-paused' : ''}`} data-color={paceType?.color ?? 'slate'}>
-      <SegmentLevel remainingShare={remainingSeconds / segment.durationSeconds} />
+      <SegmentLevel key={index} remainingShare={remainingSeconds / segment.durationSeconds} />
       <header>
         <span>{segment.repetitions > 1 && t.session.repetition(segment.repetition, segment.repetitions)}</span>
         <span>{t.session.remaining} {formatClock(totalSeconds(session.timeline) - sessions.elapsedSeconds.value)}</span>
       </header>
       <Skyline timeline={session.timeline} cursorSecond={sessions.elapsedSeconds.value} />
-      <div class="session-now">
-        <h1>{isPaused ? t.session.paused : paceType?.name ?? t.unknownPace}</h1>
-        <p class={`session-clock${clock.length > SHORT_CLOCK_LENGTH ? ' is-long' : ''}`} role="timer">{clock}</p>
+      <div class="session-now" key={index}>
+        <h1 key={String(isPaused)}>{isPaused ? t.session.paused : paceType?.name ?? t.unknownPace}</h1>
+        <p class={`session-clock${clock.length > SHORT_CLOCK_LENGTH ? ' is-long' : ''}`} role="timer">
+          <span key={isEnding ? clock : undefined} class={isEnding ? 'is-ending' : undefined}>{clock}</span>
+        </p>
         <p class="session-feeling">{paceType?.feeling}</p>
         {paceType?.heartRateBpm && <p class="session-heart">{t.session.bpm(paceType.heartRateBpm.min, paceType.heartRateBpm.max)}</p>}
       </div>
-      <UpcomingSegments timeline={session.timeline} currentIndex={index} />
+      <UpcomingSegments key={`upcoming ${index}`} timeline={session.timeline} currentIndex={index} />
       <footer class="dock">
         {isPaused
           ? <button type="button" class="dock-end" onClick={() => sessions.end()}>{t.session.end}</button>
@@ -55,7 +60,7 @@ function RunningSession() {
 function SegmentLevel({ remainingShare }: { readonly remainingShare: number }) {
   return (
     <div class="session-level" aria-hidden="true" style={{ transform: `translateY(${(1 - remainingShare) * 100}%)` }}>
-      <svg viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 12C70-4 130-2 200 9s140 12 200-3v15H0z" /></svg>
+      <svg viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 10q50-14 100 0t100 0 100 0 100 0v11H0z" /></svg>
     </div>
   );
 }
@@ -92,7 +97,7 @@ function SessionControls({ isPaused }: { readonly isPaused: boolean }) {
     <div class="dock-controls">
       <button type="button" aria-label={t.session.skipBack} onClick={() => sessions.skipBack()}><Icon name="previous" /></button>
       <button type="button" class="dock-pause" aria-label={isPaused ? t.session.resume : t.session.pause}
-        onClick={() => sessions.togglePause()}><Icon name={isPaused ? 'play' : 'pause'} /></button>
+        onClick={() => sessions.togglePause()}><Icon key={String(isPaused)} name={isPaused ? 'play' : 'pause'} /></button>
       <button type="button" aria-label={t.session.skipForward} onClick={() => sessions.skipForward()}><Icon name="next" /></button>
     </div>
   );
@@ -121,8 +126,8 @@ function SessionResult() {
         <div><dt>{t.session.averageSpeed}</dt><dd>{formatDecimal(averageSpeed)} {t.common.kmh}</dd></div>
       </dl>
       <div class="actions">
-        <button type="button" class="primary" onClick={() => sessions.save()}>{t.session.save}</button>
-        <button type="button" class="quiet danger" onClick={() => sessions.discard()}>{t.session.discard}</button>
+        <button type="button" class="primary" onClick={() => transitionScreen('backward', () => sessions.save())}>{t.session.save}</button>
+        <button type="button" class="quiet danger" onClick={() => transitionScreen('backward', () => sessions.discard())}>{t.session.discard}</button>
       </div>
     </main>
   );

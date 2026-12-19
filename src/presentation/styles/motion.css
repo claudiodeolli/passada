@@ -1,0 +1,59 @@
+/* Motion answers a tap or shows time passing; nothing here delays an action. */
+[data-from='left'] { --from: calc(-1 * var(--travel)); }
+[data-from='right'] { --from: var(--travel); }
+
+.primary, .secondary, .round, .tile, .dock button, .shortcuts button { transition: transform var(--quick) var(--ease-out); }
+.dock button:active, .shortcuts button:active { transform: scale(0.94); }
+.card { transition: transform var(--quick) var(--ease-out), background-color var(--moving) var(--ease-out); }
+.workouts a:active .card { transform: scale(0.98); }
+.toggle input, .choice button, .step-title select, .day { transition: background-color var(--quick) var(--ease-out), color var(--quick) var(--ease-out), box-shadow var(--quick) var(--ease-out); }
+.toggle input::before { transition: transform var(--quick) var(--ease-out); }
+.stepper output { overflow: clip; }
+.stepper output span { display: inline-block; animation: pop var(--quick) var(--ease-out); }
+.block, .step, .notice, .dock-end, .dock-targets, .dock-pause .icon { animation: pop var(--moving) var(--ease-out) backwards; }
+.notice { --pop-y: 24px; }
+
+.skyline i { transform-origin: bottom; transition: height var(--moving) var(--ease-out), flex-grow var(--moving) var(--ease-out); animation: grow 420ms var(--ease-out) calc(var(--start-share) * 320ms) backwards; }
+
+.tab-indicator { transition: transform var(--moving) var(--ease-out); }
+.tabs a { transition: color var(--moving) var(--ease-out); }
+.day-tab { transition: transform var(--moving) var(--ease-out), background-color var(--moving) var(--ease-out); }
+.day-panel { transition: background-color var(--moving) var(--ease-out), border-radius var(--moving) var(--ease-out); }
+.day-panel .card > *, .month, .month-header h1 { animation: slide-in var(--moving) var(--ease-out) backwards; }
+
+.session { animation: open 480ms var(--ease-out) backwards; transition: background-color var(--sweeping) var(--ease-out); }
+.session-level { transition: transform 250ms linear; animation: fill var(--sweeping) var(--ease-out) backwards; }
+.session-level svg { animation: drift 7s linear infinite; }
+.session.is-paused .session-level svg { animation-play-state: paused; }
+.session-now > h1, .session-feeling, .session-heart { animation: pop var(--moving) var(--ease-out) backwards; }
+.session-clock { transition: opacity var(--moving) var(--ease-out); }
+.session-clock .is-ending { animation: beat var(--sweeping) var(--ease-out); }
+.upcoming { --from: 33%; animation: slide-in 360ms var(--ease-out) backwards; }
+.dock, .dock-pause { transition: background-color var(--sweeping) var(--ease-out), color var(--sweeping) var(--ease-out); }
+.results div { animation: pop var(--moving) var(--ease-out) backwards; }
+.results div:nth-child(2) { animation-delay: 70ms; }
+.results div:nth-child(3) { animation-delay: 140ms; }
+
+@keyframes slide-in { from { opacity: 0; transform: translateX(var(--from, 0)); } }
+@keyframes pop { from { opacity: 0; transform: translateY(var(--pop-y, 0)) scale(0.94); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes open { from { clip-path: circle(28px at var(--origin-x, 50%) var(--origin-y, 70%)); } to { clip-path: circle(150vmax at var(--origin-x, 50%) var(--origin-y, 70%)); } }
+@keyframes fill { from { transform: translateY(100%); } }
+@keyframes drift { to { transform: translateX(-50%); } }
+@keyframes beat { from { transform: scale(1.12); } }
+
+.tabs { view-transition-name: tabs; }
+.notice-area { view-transition-name: notice; }
+::view-transition { background: var(--ground); pointer-events: none; }
+::view-transition-old(root) { animation: screen-out var(--quick) var(--ease-out) both; }
+::view-transition-new(root) { animation: screen-in var(--moving) var(--ease-out) both; }
+::view-transition-old(tabs) { display: none; }
+::view-transition-new(tabs) { animation: none; }
+:root { --screen-shift: var(--travel); }
+:root[data-direction='backward'] { --screen-shift: calc(-1 * var(--travel)); }
+@keyframes screen-out { to { opacity: 0; transform: translateX(calc(-1 * var(--screen-shift))); } }
+@keyframes screen-in { from { opacity: 0; transform: translateX(var(--screen-shift)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

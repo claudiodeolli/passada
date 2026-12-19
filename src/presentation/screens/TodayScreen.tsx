@@ -12,7 +12,10 @@ import { WeekStrip } from '../components/WeekStrip';
 import { WorkoutCard } from '../components/WorkoutCard';
 import { formatDayAndMonth, formatDistance, formatLongDate, formatMinutes, formatShortDate } from '../format';
 import { t } from '../i18n/ptBR';
+import { scrollToTop } from '../motion';
 import { ROUTES } from '../router';
+
+type Side = 'left' | 'right';
 
 const RECENT_SESSIONS = 5;
 
@@ -20,13 +23,20 @@ export function TodayScreen() {
   const { store } = useApp();
   const today = toIsoDate(new Date());
   const [selectedDate, setSelectedDate] = useState(today);
+  const [enteringFrom, setEnteringFrom] = useState<Side>('right');
   const [chosenId, setChosenId] = useState<string | null>(null);
   const { schedule } = store.data.value;
   const workout = store.findWorkout(chosenId ?? schedule[selectedDate]);
   const color = usePaceColor(workout);
   const selectDay = (date: IsoDate) => {
+    setEnteringFrom(date < selectedDate ? 'left' : 'right');
     setSelectedDate(date);
     setChosenId(null);
+  };
+  const chooseWorkout = (workoutId: string) => {
+    setEnteringFrom('right');
+    setChosenId(workoutId);
+    scrollToTop();
   };
 
   return (
@@ -37,10 +47,14 @@ export function TodayScreen() {
       </header>
       <div class="day-card" data-weekday={weekdayIndex(selectedDate)}>
         <WeekStrip selectedDate={selectedDate} selectedColor={color} onSelect={selectDay} />
-        {workout ? <PlannedWorkout workout={workout} date={selectedDate} /> : <RestDay />}
+        <div class="day-panel" data-color={color} data-from={enteringFrom}>
+          {workout
+            ? <PlannedWorkout key={`${selectedDate} ${workout.id}`} workout={workout} date={selectedDate} />
+            : <RestDay key={selectedDate} />}
+        </div>
       </div>
       {workout && <Targets workout={workout} />}
-      <OtherWorkouts selectedId={workout?.id ?? null} onSelect={setChosenId} />
+      <OtherWorkouts selectedId={workout?.id ?? null} onSelect={chooseWorkout} />
       <History today={today} />
     </main>
   );

@@ -1,8 +1,9 @@
+import type { CSSProperties } from 'preact';
 import { useApp } from './appContext';
 import { Icon, type IconName } from './components/Icon';
 import { NoticeBar } from './components/NoticeBar';
 import { t } from './i18n/ptBR';
-import { route, ROUTES, type Route } from './router';
+import { route, ROUTES, tabIndexOf, type Route } from './router';
 import { CalendarScreen } from './screens/CalendarScreen';
 import { PaceEditorScreen } from './screens/PaceEditorScreen';
 import { PlannerScreen } from './screens/PlannerScreen';
@@ -47,11 +48,12 @@ function CurrentScreen({ route: { section, id } }: { readonly route: Route }) {
 }
 
 function TabBar({ section }: { readonly section: string }) {
-  const activePath = section === ROUTES.planner ? ROUTES.calendar : section;
+  const activeIndex = tabIndexOf(section);
   return (
-    <nav class="tabs">
-      {TABS.map(({ name, path }) => (
-        <a key={name} href={`#${path}`} aria-current={path === activePath ? 'page' : undefined}>
+    <nav class="tabs" style={{ '--active': activeIndex } as CSSProperties}>
+      <i class="tab-indicator" aria-hidden="true" />
+      {TABS.map(({ name, path }, index) => (
+        <a key={name} href={`#${path}`} aria-current={index === activeIndex ? 'page' : undefined}>
           <Icon name={name} />{t.tabs[name]}
         </a>
       ))}

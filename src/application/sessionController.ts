@@ -10,7 +10,7 @@ import type { CuePlayer, ScreenLock, SessionRepository } from './ports';
 import type { TreadmillController } from './treadmillController';
 
 const TICK_MILLISECONDS = 200;
-const COUNTDOWN_SECONDS = 3;
+export const COUNTDOWN_SECONDS = 3;
 
 export interface SessionDependencies {
   readonly store: AppStore;

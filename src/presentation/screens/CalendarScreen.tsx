@@ -15,18 +15,23 @@ export function CalendarScreen() {
   const { store } = useApp();
   const today = toIsoDate(new Date());
   const [month, setMonth] = useState(startOfMonth(today));
+  const [enteringFrom, setEnteringFrom] = useState<'left' | 'right'>('right');
   const [selectedDate, setSelectedDate] = useState(today);
+  const changeMonth = (months: 1 | -1) => {
+    setEnteringFrom(months === 1 ? 'right' : 'left');
+    setMonth(addMonths(month, months));
+  };
   const plannedCount = Object.keys(store.data.value.schedule).filter((date) => startOfMonth(date) === month).length;
 
   return (
     <main class="screen">
       <header class="page-header month-header">
-        <button type="button" class="round" aria-label={t.calendar.previousMonth} onClick={() => setMonth(addMonths(month, -1))}><Icon name="back" /></button>
-        <h1>{formatMonth(month)}</h1>
-        <button type="button" class="round" aria-label={t.calendar.nextMonth} onClick={() => setMonth(addMonths(month, 1))}><Icon name="forward" /></button>
+        <button type="button" class="round" aria-label={t.calendar.previousMonth} onClick={() => changeMonth(-1)}><Icon name="back" /></button>
+        <h1 key={month}>{formatMonth(month)}</h1>
+        <button type="button" class="round" aria-label={t.calendar.nextMonth} onClick={() => changeMonth(1)}><Icon name="forward" /></button>
       </header>
       <div class="weekdays" aria-hidden="true">{t.weekdayInitials.map((initial, index) => <span key={index}>{initial}</span>)}</div>
-      <div class="month">
+      <div class="month" key={month} data-from={enteringFrom}>
         {monthGrid(month).map((date) => (
           <DayCell key={date} date={date} isOutside={startOfMonth(date) !== month} isToday={date === today}
             isSelected={date === selectedDate} onSelect={setSelectedDate} />
@@ -70,7 +75,7 @@ function SelectedDay({ date }: { readonly date: IsoDate }) {
     <Section title={formatLongDate(date)}>
       <WorkoutSelect label={t.calendar.workoutOfDay} value={workoutId} onChange={(id) => store.assignWorkout(date, id)} />
       {workout && (
-        <WorkoutCard workout={workout}>
+        <WorkoutCard key={`${date} ${workout.id}`} workout={workout}>
           {date === toIsoDate(new Date()) && <StartButton workout={workout} />}
         </WorkoutCard>
       )}
