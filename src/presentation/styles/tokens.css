@@ -1,0 +1,67 @@
+/* Hallmark · app UI: pace-coloured skyline · tone: technical · anchor hue: none, colour is reserved for pace types */
+:root {
+  color-scheme: light dark;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'Barlow', system-ui, sans-serif;
+
+  --color-paper: oklch(96.8% 0.004 250);
+  --color-surface: oklch(99.5% 0.002 250);
+  --color-sunken: oklch(92.5% 0.007 250);
+  --color-line: oklch(86% 0.009 250);
+  --color-ink: oklch(21% 0.018 260);
+  --color-muted: oklch(46% 0.02 260);
+  --color-on-ink: oklch(98% 0.003 250);
+  --color-danger: oklch(50% 0.19 27);
+
+  --pace-slate: oklch(49% 0.035 255);
+  --pace-green: oklch(50% 0.125 155);
+  --pace-amber: oklch(81% 0.155 80);
+  --pace-red: oklch(54% 0.2 27);
+  --pace-violet: oklch(50% 0.19 297);
+  --pace-blue: oklch(50% 0.16 256);
+  --pace-teal: oklch(50% 0.09 200);
+  --pace-pink: oklch(54% 0.2 355);
+  --on-pace: oklch(99% 0.003 250);
+  --on-pace-amber: oklch(22% 0.03 80);
+
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 36px;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-clock: clamp(6.5rem, min(44vw, 25vh), 13rem);
+  --radius: 12px;
+  --radius-round: 999px;
+  --target: 48px;
+  --tabs-height: 58px;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: oklch(20.5% 0.011 260);
+    --color-surface: oklch(25% 0.013 260);
+    --color-sunken: oklch(30% 0.015 260);
+    --color-line: oklch(36% 0.016 260);
+    --color-ink: oklch(96% 0.004 250);
+    --color-muted: oklch(75% 0.013 255);
+    --color-on-ink: oklch(20% 0.015 260);
+    --color-danger: oklch(73% 0.15 25);
+    --pace-slate: oklch(57% 0.035 255);
+  }
+}
+
+[data-color] { --pace: var(--pace-slate); --on: var(--on-pace); }
+[data-color='green'] { --pace: var(--pace-green); }
+[data-color='amber'] { --pace: var(--pace-amber); --on: var(--on-pace-amber); }
+[data-color='red'] { --pace: var(--pace-red); }
+[data-color='violet'] { --pace: var(--pace-violet); }
+[data-color='blue'] { --pace: var(--pace-blue); }
+[data-color='teal'] { --pace: var(--pace-teal); }
+[data-color='pink'] { --pace: var(--pace-pink); }
