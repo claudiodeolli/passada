@@ -1,28 +1,25 @@
+import type { CSSProperties } from 'preact';
 import { totalSeconds, type Timeline } from '../../domain/timeline';
-import { useApp } from '../appContext';
 
-const MINIMUM_HEIGHT_PERCENT = 22;
+const MINIMUM_EFFORT = 0.16;
 
 interface SkylineProps {
   readonly timeline: Timeline;
   readonly cursorSecond?: number;
 }
 
-/** Draws the workout as bars: width is time, height is speed and colour is the pace type. */
+/** Draws the workout as bars: width is time, height and weight are speed. */
 export function Skyline({ timeline, cursorSecond }: SkylineProps) {
-  const { store } = useApp();
-  const fastest = Math.max(...timeline.map(({ speedKmh }) => speedKmh), 1);
-  const heightOf = (speedKmh: number) =>
-    MINIMUM_HEIGHT_PERCENT + (100 - MINIMUM_HEIGHT_PERCENT) * (speedKmh / fastest) ** 2;
+  const speeds = timeline.map(({ speedKmh }) => speedKmh);
+  const fastest = Math.max(...speeds, 1);
+  const slowest = Math.min(...speeds, fastest);
+  const effortOf = (speedKmh: number) =>
+    fastest === slowest ? 1 : MINIMUM_EFFORT + (1 - MINIMUM_EFFORT) * ((speedKmh - slowest) / (fastest - slowest));
 
   return (
     <div class="skyline" aria-hidden="true">
-      {timeline.map((segment, index) => (
-        <i
-          key={index}
-          data-color={store.findPaceType(segment.paceTypeId)?.color}
-          style={{ flexGrow: segment.durationSeconds, height: `${heightOf(segment.speedKmh)}%` }}
-        />
+      {timeline.map(({ speedKmh, durationSeconds }, index) => (
+        <i key={index} style={{ flexGrow: durationSeconds, '--effort': effortOf(speedKmh) } as CSSProperties} />
       ))}
       {cursorSecond !== undefined && (
         <b style={{ left: `${(cursorSecond / Math.max(1, totalSeconds(timeline))) * 100}%` }} />

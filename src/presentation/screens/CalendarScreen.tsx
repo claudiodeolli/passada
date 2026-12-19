@@ -1,21 +1,15 @@
 import { useState } from 'preact/hooks';
 import { addMonths, monthGrid, startOfMonth, toIsoDate, type IsoDate } from '../../domain/calendar';
-import { buildTimeline, type Segment } from '../../domain/timeline';
-import type { Workout } from '../../domain/workout';
 import { useApp } from '../appContext';
 import { Section } from '../components/fields';
 import { Icon } from '../components/Icon';
 import { StartButton } from '../components/StartButton';
 import { WorkoutSelect } from '../components/WorkoutSelect';
-import { WorkoutSummary } from '../components/WorkoutSummary';
+import { DayMark } from '../components/WeekStrip';
+import { WorkoutCard } from '../components/WorkoutCard';
 import { dayOfMonth, formatLongDate, formatMonth } from '../format';
 import { t } from '../i18n/ptBR';
 import { ROUTES } from '../router';
-
-function fastestSegment(workout: Workout): Segment | null {
-  return buildTimeline(workout).reduce<Segment | null>(
-    (fastest, segment) => (!fastest || segment.speedKmh > fastest.speedKmh ? segment : fastest), null);
-}
 
 export function CalendarScreen() {
   const { store } = useApp();
@@ -57,14 +51,13 @@ function DayCell({ date, isOutside, isToday, isSelected, onSelect }: DayCellProp
   const { store } = useApp();
   const { schedule, history } = store.data.value;
   const workout = store.findWorkout(schedule[date]);
-  const fastest = workout && fastestSegment(workout);
   const isDone = history.some((session) => session.isComplete && session.date === date);
   const label = [formatLongDate(date), workout?.name, isDone && t.calendar.done].filter(Boolean).join(', ');
   return (
     <button type="button" class={`day${isOutside ? ' is-outside' : ''}`} aria-label={label} aria-pressed={isSelected}
       aria-current={isToday ? 'date' : undefined} onClick={() => onSelect(date)}>
       <span>{dayOfMonth(date)}</span>
-      {isDone ? <Icon name="check" /> : <i data-color={fastest ? store.findPaceType(fastest.paceTypeId)?.color : undefined} />}
+      <DayMark date={date} />
     </button>
   );
 }
@@ -76,8 +69,11 @@ function SelectedDay({ date }: { readonly date: IsoDate }) {
   return (
     <Section title={formatLongDate(date)}>
       <WorkoutSelect label={t.calendar.workoutOfDay} value={workoutId} onChange={(id) => store.assignWorkout(date, id)} />
-      {workout && <WorkoutSummary workout={workout} />}
-      {workout && date === toIsoDate(new Date()) && <StartButton workout={workout} />}
+      {workout && (
+        <WorkoutCard workout={workout}>
+          {date === toIsoDate(new Date()) && <StartButton workout={workout} />}
+        </WorkoutCard>
+      )}
     </Section>
   );
 }

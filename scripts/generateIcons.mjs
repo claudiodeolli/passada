@@ -1,9 +1,9 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const BACKGROUND = [20, 23, 28];
+const BACKGROUND = [3, 28, 36];
 const BAR_HEIGHTS_AND_COLORS = [
-  [0.2, [125, 139, 160]], [0.34, [40, 160, 95]], [0.6, [220, 60, 55]], [0.2, [125, 139, 160]], [0.6, [220, 60, 55]], [0.34, [40, 160, 95]],
+  [0.2, [160, 196, 212]], [0.34, [101, 226, 135]], [0.6, [255, 111, 85]], [0.2, [160, 196, 212]], [0.6, [255, 111, 85]], [0.34, [101, 226, 135]],
 ];
 const MARGIN = 0.2;
 const GAP = 0.02;

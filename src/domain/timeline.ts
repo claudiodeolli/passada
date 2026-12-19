@@ -63,3 +63,9 @@ export function distanceBetween(timeline: Timeline, from: number, to: number): n
 export function totalDistance(timeline: Timeline): number {
   return distanceBetween(timeline, 0, totalSeconds(timeline));
 }
+
+/** The fastest segment is what characterises a workout, so it gives the workout its colour and targets. */
+export function fastestSegment(timeline: Timeline): Segment | null {
+  return timeline.reduce<Segment | null>(
+    (fastest, segment) => (!fastest || segment.speedKmh > fastest.speedKmh ? segment : fastest), null);
+}

@@ -43,6 +43,7 @@ function formatDate(isoDate: IsoDate, options: Intl.DateTimeFormatOptions): stri
 }
 
 export const formatLongDate = (date: IsoDate) => formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
+export const formatDayAndMonth = (date: IsoDate) => formatDate(date, { day: 'numeric', month: 'long' });
 export const formatShortDate = (date: IsoDate) => formatDate(date, { weekday: 'short', day: 'numeric', month: 'short' });
 export const formatMonth = (date: IsoDate) => formatDate(date, { month: 'long', year: 'numeric' });
 export const dayOfMonth = (date: IsoDate) => fromIsoDate(date).getDate();

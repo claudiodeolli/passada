@@ -1,6 +1,6 @@
 import { useApp } from '../appContext';
 import { PageHeader } from '../components/PageHeader';
-import { WorkoutSummary } from '../components/WorkoutSummary';
+import { WorkoutCard } from '../components/WorkoutCard';
 import { t } from '../i18n/ptBR';
 import { NEW_ID, ROUTES } from '../router';
 
@@ -15,8 +15,7 @@ export function WorkoutsScreen() {
         {workouts.map((workout) => (
           <li key={workout.id}>
             <a href={`#${ROUTES.workout(workout.id)}`}>
-              <h2>{workout.name}</h2>
-              <WorkoutSummary workout={workout} />
+              <WorkoutCard workout={workout} />
             </a>
           </li>
         ))}

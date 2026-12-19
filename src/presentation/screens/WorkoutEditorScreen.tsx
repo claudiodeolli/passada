@@ -6,7 +6,7 @@ import { BlockEditor } from '../components/BlockEditor';
 import { TextField } from '../components/fields';
 import { PageHeader } from '../components/PageHeader';
 import { StartButton } from '../components/StartButton';
-import { WorkoutSummary } from '../components/WorkoutSummary';
+import { WorkoutCard } from '../components/WorkoutCard';
 import { t } from '../i18n/ptBR';
 import { navigate, replaceRoute, ROUTES } from '../router';
 
@@ -58,7 +58,7 @@ export function WorkoutEditorScreen({ id }: { readonly id: string }) {
     <main class="screen">
       <PageHeader title={stored ? t.common.edit : t.workouts.create} onBack={leave} />
       <TextField label={t.common.name} value={draft.name} onChange={(name) => setDraft({ ...draft, name })} />
-      <WorkoutSummary workout={draft} />
+      <WorkoutCard workout={draft} />
       {draft.blocks.map((block, index) => (
         <BlockEditor key={block.id} block={block} canMoveUp={index > 0}
           onMoveUp={() => setBlocks(moveUp(draft.blocks, index))}

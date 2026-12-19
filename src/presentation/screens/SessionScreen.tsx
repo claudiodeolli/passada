@@ -1,13 +1,15 @@
-import { totalSeconds, type Segment } from '../../domain/timeline';
+import { fastestSegment, totalSeconds, type Segment } from '../../domain/timeline';
 import { nudgeSpeed, readPanel } from '../../domain/treadmill';
 import { useApp } from '../appContext';
 import { Stepper } from '../components/fields';
 import { Icon } from '../components/Icon';
 import { Skyline } from '../components/Skyline';
+import { UpcomingSegments } from '../components/UpcomingSegments';
 import { formatClock, formatDecimal, formatDistance, formatPanel } from '../format';
 import { t } from '../i18n/ptBR';
 
 const INCLINE_INCREMENT = 0.5;
+const SHORT_CLOCK_LENGTH = '0:00'.length;
 
 export function SessionScreen() {
   const { sessions } = useApp();
@@ -19,13 +21,14 @@ function RunningSession() {
   const session = sessions.session.value;
   const position = sessions.position.value;
   if (!session || !position) return null;
-  const { segment, next, remainingSeconds } = position;
+  const { segment, index, remainingSeconds } = position;
   const paceType = store.findPaceType(segment.paceTypeId);
   const isPaused = sessions.isPaused.value;
+  const clock = formatClock(remainingSeconds);
 
   return (
-    <main class={`session${isPaused ? ' is-paused' : ''}`} data-color={paceType?.color}>
-      <div class="session-drain" style={{ transform: `scaleY(${remainingSeconds / segment.durationSeconds})` }} />
+    <main class={`session${isPaused ? ' is-paused' : ''}`} data-color={paceType?.color ?? 'slate'}>
+      <SegmentLevel remainingShare={remainingSeconds / segment.durationSeconds} />
       <header>
         <span>{segment.repetitions > 1 && t.session.repetition(segment.repetition, segment.repetitions)}</span>
         <span>{t.session.remaining} {formatClock(totalSeconds(session.timeline) - sessions.elapsedSeconds.value)}</span>
@@ -33,21 +36,31 @@ function RunningSession() {
       <Skyline timeline={session.timeline} cursorSecond={sessions.elapsedSeconds.value} />
       <div class="session-now">
         <h1>{isPaused ? t.session.paused : paceType?.name ?? t.unknownPace}</h1>
-        <p class="session-clock" role="timer">{formatClock(remainingSeconds)}</p>
-        <p class="session-feeling">
-          {paceType?.feeling}
-          {paceType?.heartRateBpm && <span>{t.session.bpm(paceType.heartRateBpm.min, paceType.heartRateBpm.max)}</span>}
-        </p>
+        <p class={`session-clock${clock.length > SHORT_CLOCK_LENGTH ? ' is-long' : ''}`} role="timer">{clock}</p>
+        <p class="session-feeling">{paceType?.feeling}</p>
+        {paceType?.heartRateBpm && <p class="session-heart">{t.session.bpm(paceType.heartRateBpm.min, paceType.heartRateBpm.max)}</p>}
       </div>
-      <Targets segment={segment} />
-      <BeltStatus />
-      <p class="session-next">{next ? <>{t.session.next}: <NextSegment segment={next} /></> : t.session.last}</p>
-      <SessionControls isPaused={isPaused} />
+      <UpcomingSegments timeline={session.timeline} currentIndex={index} />
+      <footer class="dock">
+        {isPaused
+          ? <button type="button" class="dock-end" onClick={() => sessions.end()}>{t.session.end}</button>
+          : <TargetSteppers segment={segment} />}
+        <SessionControls isPaused={isPaused} />
+      </footer>
     </main>
   );
 }
 
-function Targets({ segment }: { readonly segment: Segment }) {
+/** Liquid level that drops as the segment runs out, readable from the corner of the eye. */
+function SegmentLevel({ remainingShare }: { readonly remainingShare: number }) {
+  return (
+    <div class="session-level" aria-hidden="true" style={{ transform: `translateY(${(1 - remainingShare) * 100}%)` }}>
+      <svg viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 12C70-4 130-2 200 9s140 12 200-3v15H0z" /></svg>
+    </div>
+  );
+}
+
+function TargetSteppers({ segment }: { readonly segment: Segment }) {
   const { sessions, store } = useApp();
   const treadmill = store.activeTreadmill.value;
   const reading = readPanel(treadmill, segment.speedKmh);
@@ -56,11 +69,12 @@ function Targets({ segment }: { readonly segment: Segment }) {
     sessions.adjustTarget('inclinePercent', Math.max(minimumIncline, segment.inclinePercent + direction * INCLINE_INCREMENT));
 
   return (
-    <div class="session-targets">
+    <div class="dock-targets">
       <Stepper label={t.session.speed} value={formatPanel(reading)}
         onStep={(direction) => sessions.adjustTarget('speedKmh', nudgeSpeed(treadmill, segment.speedKmh, direction))} />
       <Stepper label={t.session.incline} value={`${t.session.incline} ${formatDecimal(segment.inclinePercent)}%`} onStep={changeIncline} />
       {reading.isOutOfRange && <p>{t.session.outOfRange}</p>}
+      <BeltStatus />
     </div>
   );
 }
@@ -68,36 +82,27 @@ function Targets({ segment }: { readonly segment: Segment }) {
 function BeltStatus() {
   const { treadmill } = useApp();
   const speed = treadmill.reportedSpeedKmh.value;
-  if (treadmill.hasFailure.value) return <p class="session-belt" role="alert">{t.session.beltFailure}</p>;
-  return speed === null ? null : <p class="session-belt">{t.session.beltSpeed(formatDecimal(speed))}</p>;
-}
-
-function NextSegment({ segment }: { readonly segment: Segment }) {
-  const { store } = useApp();
-  const name = store.findPaceType(segment.paceTypeId)?.name ?? t.unknownPace;
-  const reading = readPanel(store.activeTreadmill.value, segment.speedKmh);
-  return <b>{name}, {formatPanel(reading)}, {formatClock(segment.durationSeconds)}</b>;
+  if (treadmill.hasFailure.value) return <p role="alert">{t.session.beltFailure}</p>;
+  return speed === null ? null : <p>{t.session.beltSpeed(formatDecimal(speed))}</p>;
 }
 
 function SessionControls({ isPaused }: { readonly isPaused: boolean }) {
   const { sessions } = useApp();
   return (
-    <footer>
-      <div class="session-controls">
-        <button type="button" aria-label={t.session.skipBack} onClick={() => sessions.skipBack()}><Icon name="previous" /></button>
-        <button type="button" class="session-pause" aria-label={isPaused ? t.session.resume : t.session.pause}
-          onClick={() => sessions.togglePause()}><Icon name={isPaused ? 'play' : 'pause'} /></button>
-        <button type="button" aria-label={t.session.skipForward} onClick={() => sessions.skipForward()}><Icon name="next" /></button>
-      </div>
-      <button type="button" class="session-end" disabled={!isPaused} onClick={() => sessions.end()}>{t.session.end}</button>
-    </footer>
+    <div class="dock-controls">
+      <button type="button" aria-label={t.session.skipBack} onClick={() => sessions.skipBack()}><Icon name="previous" /></button>
+      <button type="button" class="dock-pause" aria-label={isPaused ? t.session.resume : t.session.pause}
+        onClick={() => sessions.togglePause()}><Icon name={isPaused ? 'play' : 'pause'} /></button>
+      <button type="button" aria-label={t.session.skipForward} onClick={() => sessions.skipForward()}><Icon name="next" /></button>
+    </div>
   );
 }
 
 function SessionResult() {
-  const { sessions } = useApp();
+  const { sessions, store } = useApp();
   const session = sessions.session.value;
   if (!session) return null;
+  const color = store.findPaceType(fastestSegment(session.timeline)?.paceTypeId ?? '')?.color ?? 'slate';
   const isComplete = sessions.position.value === null;
   const seconds = sessions.activeSeconds.value;
   const distance = sessions.distanceKm.value;
@@ -105,10 +110,12 @@ function SessionResult() {
 
   return (
     <main class="screen result">
-      <header class="page-header"><h1>{isComplete ? t.session.complete : t.session.partial}</h1></header>
-      <p>{session.workoutName}</p>
-      <Skyline timeline={session.timeline} cursorSecond={sessions.elapsedSeconds.value} />
-      <dl>
+      <h1>{isComplete ? t.session.complete : t.session.partial}</h1>
+      <article class="card" data-color={color}>
+        <h2>{session.workoutName}</h2>
+        <Skyline timeline={session.timeline} cursorSecond={sessions.elapsedSeconds.value} />
+      </article>
+      <dl class="results">
         <div><dt>{t.session.time}</dt><dd>{formatClock(Math.round(seconds))}</dd></div>
         <div><dt>{t.session.distance}</dt><dd>{formatDistance(distance)}</dd></div>
         <div><dt>{t.session.averageSpeed}</dt><dd>{formatDecimal(averageSpeed)} {t.common.kmh}</dd></div>
